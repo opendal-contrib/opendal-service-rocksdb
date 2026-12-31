@@ -31,6 +31,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Setup Rust 1.95
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: "1.95"
+
       - name: Verify signed tag from green main and crate version
         id: tag
         env:
@@ -148,6 +153,37 @@ jobs:
           ref: ${{ needs.check.outputs.commit }}
           persist-credentials: false
 
+      - name: Setup Rust 1.95
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: "1.95"
+
+      - name: Install RocksDB build dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y libclang-dev clang cmake libbz2-dev libgflags-dev liblz4-dev libsnappy-dev libzstd-dev zlib1g-dev
+
+      - name: Setup RocksDB library path
+        run: |
+          set -euo pipefail
+          echo "ROCKSDB_LIB_DIR=/tmp/rocksdb/lib" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=/tmp/rocksdb/lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
+
+      - name: Build RocksDB
+        run: |
+          set -euo pipefail
+          cd /tmp
+          curl -fsSL https://github.com/facebook/rocksdb/archive/refs/tags/v10.4.2.tar.gz -o rocksdb.tar.gz
+          tar -xzf rocksdb.tar.gz
+          cd rocksdb-10.4.2
+          mkdir -p /tmp/rocksdb
+          cmake -DCMAKE_INSTALL_PREFIX=/tmp/rocksdb -DPORTABLE=1 -DWITH_TESTS=OFF -DWITH_TOOLS=OFF -DWITH_BENCHMARK_TOOLS=OFF
+          make -j"$(nproc)"
+          make install
+          cd /tmp
+          rm -rf rocksdb-10.4.2 rocksdb.tar.gz
+
       # Pinned to v1.0.6. This step mints the crates.io OIDC token.
       - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9
         id: auth
@@ -156,3 +192,26 @@ jobs:
         run: cargo publish
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+
+  github-release:
+    needs: publish
+    if: needs.publish.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "GitHub release $TAG already exists"
+            exit 0
+          fi
+          gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$TAG" \
+            --generate-notes \
+            --verify-tag
