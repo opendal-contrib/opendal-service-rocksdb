@@ -50,8 +50,8 @@ fn open_from_uri() -> Result<Operator> {
 ```
 
 Direct construction with `Operator::new` does not require registration.
-URI-based construction through `Operator::from_uri` or `Operator::via_iter` uses
-the global registry, so register the `rocksdb` scheme with
+Construction through `Operator::from_uri` or `Operator::via_iter` uses the
+global registry, so register the `rocksdb` scheme with
 `register_rocksdb_service(OperatorRegistry::get())` first.
 
 ## Testing
