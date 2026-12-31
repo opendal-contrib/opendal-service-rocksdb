@@ -41,10 +41,11 @@ Services that send HTTP requests also require an HTTP transport in
 
 ## Testing
 
-The tests exercise the real RocksDB backend through `Operator`. Each test
-exclusively creates a fresh child datadir under an existing parent directory,
-covers both `datadir` and `root` (including root normalization), and reopens
-databases to verify persisted bytes.
+The integration tests exercise the real RocksDB backend through `Operator`
+using exclusively created child datadirs under existing parent directories.
+Collectively, the suite covers `datadir` and `root` configuration (including
+root normalization), database reopening for persisted bytes, and protection of
+existing parent directories and keys.
 
 RocksDB builds from source by default. To link a prebuilt library, set
 `ROCKSDB_LIB_DIR` to the directory containing `librocksdb.so` and add that

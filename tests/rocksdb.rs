@@ -233,9 +233,9 @@ async fn configured_datadir_preserves_existing_parent_database() -> Result<()> {
     op.write("nested/object.bin", sentinel.clone()).await?;
     drop(op);
 
-    let configured = ConfiguredDatadir::in_parent(Some(parent.path()), None, "configured");
+    let configured = ConfiguredDatadir::in_parent(Some(&existing_db), None, "configured");
     let datadir = configured.datadir.path().to_path_buf();
-    assert!(datadir.starts_with(parent.path()));
+    assert!(datadir.starts_with(&existing_db));
     assert_ne!(datadir, existing_db);
 
     let op = build_operator(&datadir, None)?;
@@ -244,6 +244,7 @@ async fn configured_datadir_preserves_existing_parent_database() -> Result<()> {
     drop(op);
     drop(configured);
     assert!(!datadir.exists());
+    assert!(existing_db.is_dir());
     assert!(parent.path().is_dir());
 
     let op = build_operator(&existing_db, None)?;
