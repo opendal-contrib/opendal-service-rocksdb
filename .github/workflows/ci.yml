@@ -94,6 +94,28 @@ jobs:
           OPENDAL_ROCKSDB_ROOT: /
         run: cargo test
 
+      - name: Verify package archive
+        if: matrix.toolchain == 'stable'
+        run: |
+          set -euo pipefail
+          dangling="$(find . \( -path ./.git -o -path ./target \) -prune -o -xtype l -print -quit)"
+          if [ -n "$dangling" ]; then
+            echo "dangling symlink: $dangling" >&2
+            exit 1
+          fi
+          cargo package --locked
+          archive="$(find target/package -maxdepth 1 -name 'opendal-service-rocksdb-*.crate' -print -quit)"
+          test -n "$archive"
+          root="$(basename "$archive" .crate)"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          tar -xzf "$archive" -C "$tmp"
+          for file in LICENSE NOTICE; do
+            test -f "$tmp/$root/$file"
+            test ! -L "$tmp/$root/$file"
+          done
+          test -z "$(find "$tmp" -xtype l -print -quit)"
+
       - name: Check rustdoc
         if: matrix.toolchain == 'stable'
         env:

@@ -1,1 +1,11 @@
-../../../NOTICE
+Apache OpenDAL
+Copyright 2023-2026 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+opendal-service-rocksdb is derived from the RocksDB service in Apache
+OpenDAL (https://github.com/apache/opendal). It is independently developed
+and released by community maintainers outside the Apache Software
+Foundation (ASF). The Apache OpenDAL PMC does not maintain, audit, endorse, provide user support, or handle security/CVE reports for this project.
+Apache OpenDAL, OpenDAL, and Apache are trademarks of the Apache Software Foundation.
