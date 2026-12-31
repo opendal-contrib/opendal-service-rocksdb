@@ -55,7 +55,9 @@ jobs:
           sudo apt-get install -y libclang-dev clang cmake libbz2-dev libgflags-dev liblz4-dev libsnappy-dev libzstd-dev zlib1g-dev
 
       - name: Setup RocksDB library path
-        run: echo "ROCKSDB_LIB_DIR=/tmp/rocksdb/lib" >> "$GITHUB_ENV"
+        run: |
+          echo "ROCKSDB_LIB_DIR=/tmp/rocksdb/lib" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=/tmp/rocksdb/lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
 
       - name: Cache RocksDB
         id: cache-rocksdb
