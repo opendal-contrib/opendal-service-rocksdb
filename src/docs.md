@@ -2,7 +2,7 @@
 
 Depending on its configuration and the backing system, this service can expose:
 
-- [ ] create_dir
+- [x] create_dir
 - [x] stat
 - [x] read
 - [x] write
@@ -17,7 +17,7 @@ Inspect the effective capability set with [`opendal_core::Operator::info`] and
 
 ## Note
 
-OpenDAL will build rocksdb from source by default.
+The `rocksdb` crate builds RocksDB from source by default.
 
 To link with existing rocksdb lib, please set one of the following:
 

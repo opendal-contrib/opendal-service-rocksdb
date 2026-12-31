@@ -14,6 +14,9 @@
 
 [package]
 description = "Community-supported RocksDB service implementation for Apache OpenDAL"
+documentation = "https://docs.rs/opendal-service-rocksdb"
+keywords = ["opendal", "rocksdb", "storage", "embedded", "key-value"]
+categories = ["database", "filesystem"]
 name = "opendal-service-rocksdb"
 readme = "README.md"
 

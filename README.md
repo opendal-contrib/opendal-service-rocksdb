@@ -1,27 +1,39 @@
-# Apache OpenDAL™ RocksDB Service
+# opendal-service-rocksdb
 
 [![CI](https://github.com/opendal-contrib/opendal-service-rocksdb/actions/workflows/ci.yml/badge.svg)](https://github.com/opendal-contrib/opendal-service-rocksdb/actions/workflows/ci.yml)
+[![crates.io](https://img.shields.io/crates/v/opendal-service-rocksdb.svg)](https://crates.io/crates/opendal-service-rocksdb)
+[![docs.rs](https://img.shields.io/docsrs/opendal-service-rocksdb)](https://docs.rs/opendal-service-rocksdb)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/opendal-contrib/opendal-service-rocksdb/blob/main/LICENSE)
 
-> **Note:** This project is maintained by the Apache OpenDAL™ PMC as a community-supported out-of-tree component under `opendal-contrib`. It is developed and released independently outside the Apache Software Foundation (ASF) release process. Apache OpenDAL, OpenDAL, and Apache are trademarks of the Apache Software Foundation.
-
 `opendal-service-rocksdb` provides an embedded key-value storage backend backed by
-RocksDB for applications built with Apache OpenDAL™.
+RocksDB for applications built with `opendal-core`.
 
+This project is an independent, community-maintained service derived from the
+RocksDB service in Apache OpenDAL. It is developed and released outside the
+Apache Software Foundation (ASF), and it is not an Apache OpenDAL or ASF release.
+The Apache OpenDAL PMC does not maintain, audit, endorse, provide user support, or handle security/CVE reports for this project.
+Apache OpenDAL, OpenDAL, and Apache are trademarks of the Apache Software Foundation.
+
+## Compatibility
+
+| `opendal-service-rocksdb` | `opendal-core` |
+| --- | --- |
+| 0.60.0 | 0.60.0 |
 
 ## Use with `opendal-core`
 
 Add the split crates directly:
 
 ```shell
-cargo add opendal-core opendal-service-rocksdb
+cargo add opendal-core@0.60.0 opendal-service-rocksdb@0.60.0
 ```
 
-Pass a configured service builder to `Operator::new`:
+Pass a configured service builder to `Operator::new`, or register the service
+with the global `OperatorRegistry` to construct operators from URIs:
 
 ```rust
 use opendal_core::{Operator, OperatorRegistry, Result};
-use opendal_service_rocksdb::{register_rocksdb_service, Rocksdb};
+use opendal_service_rocksdb::{Rocksdb, register_rocksdb_service};
 
 fn build_operator(builder: Rocksdb) -> Result<Operator> {
     Operator::new(builder)
@@ -30,14 +42,17 @@ fn build_operator(builder: Rocksdb) -> Result<Operator> {
 fn register_for_uri() {
     register_rocksdb_service(OperatorRegistry::get());
 }
+
+fn open_from_uri() -> Result<Operator> {
+    register_for_uri();
+    Operator::from_uri("rocksdb:///var/lib/example?root=prefix")
+}
 ```
 
-`register_for_uri` is only needed for scheme-driven construction through
-`Operator::from_uri` or `Operator::via_iter`.
-
-Services that send HTTP requests also require an HTTP transport in
-`OperationContext`. See the
-[`opendal-core` composition example](https://crates.io/crates/opendal-core).
+Direct construction with `Operator::new` does not require registration.
+URI-based construction through `Operator::from_uri` or `Operator::via_iter` uses
+the global registry, so register the `rocksdb` scheme with
+`register_rocksdb_service(OperatorRegistry::get())` first.
 
 ## Testing
 
@@ -76,9 +91,9 @@ rmdir "$parent"
 
 ## Documentation
 
-- [Service configuration and examples](https://opendal.apache.org/services/rocksdb)
-- [Rust API documentation](https://docs.rs/opendal-service-rocksdb)
-- [Apache OpenDAL documentation](https://opendal.apache.org/docs/)
+- [Rust API documentation](https://docs.rs/opendal-service-rocksdb/0.60.0)
+- [RocksDB service configuration and examples](https://docs.rs/opendal-service-rocksdb/0.60.0/opendal_service_rocksdb/struct.Rocksdb.html)
+- [`opendal-core` documentation](https://docs.rs/opendal-core/0.60.0/opendal_core/)
 
 ## License
 
