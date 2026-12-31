@@ -41,8 +41,9 @@ Services that send HTTP requests also require an HTTP transport in
 
 ## Testing
 
-The tests exercise the real RocksDB backend through `Operator`. They create
-isolated temporary datadirs, cover both `datadir` and `root`, and reopen
+The tests exercise the real RocksDB backend through `Operator`. Each test
+exclusively creates a fresh child datadir under an existing parent directory,
+covers both `datadir` and `root` (including root normalization), and reopens
 databases to verify persisted bytes.
 
 RocksDB builds from source by default. To link a prebuilt library, set
@@ -57,14 +58,19 @@ cargo test
 ```
 
 The tests do not load `.env` automatically. The optional
-`OPENDAL_ROCKSDB_DATADIR` and `OPENDAL_ROCKSDB_ROOT` variables from
-`.env.example` can point the configuration test at a disposable datadir and
-root. The test isolates its keys under a unique root namespace and deletes the
-keys it creates. For example:
+`OPENDAL_ROCKSDB_DATADIR` variable from `.env.example` names an existing parent
+directory in which the configuration test exclusively creates a fresh child
+database; `OPENDAL_ROCKSDB_ROOT` sets its root prefix. The parent directory,
+existing databases, and existing keys are never modified or removed, and only
+the created child is cleaned up. The test harness treats
+`OPENDAL_ROCKSDB_DATADIR` as this parent directory, while the builder `datadir`
+option still names the database directory itself. For example:
 
 ```shell
-OPENDAL_ROCKSDB_DATADIR="$(mktemp -d)" OPENDAL_ROCKSDB_ROOT=/ \
+parent="$(mktemp -d)"
+OPENDAL_ROCKSDB_DATADIR="$parent" OPENDAL_ROCKSDB_ROOT=/ \
   cargo test --test rocksdb datadir_roundtrip
+rmdir "$parent"
 ```
 
 ## Documentation

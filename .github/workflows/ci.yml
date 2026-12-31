@@ -90,7 +90,7 @@ jobs:
 
       - name: Unit, integration, and doc tests
         env:
-          OPENDAL_ROCKSDB_DATADIR: ${{ runner.temp }}/opendal-rocksdb
+          OPENDAL_ROCKSDB_DATADIR: ${{ runner.temp }}
           OPENDAL_ROCKSDB_ROOT: /
         run: cargo test
 
