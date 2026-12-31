@@ -39,6 +39,41 @@ Services that send HTTP requests also require an HTTP transport in
 `OperationContext`. See the
 [`opendal-core` composition example](https://crates.io/crates/opendal-core).
 
+## Testing
+
+The integration tests exercise the real RocksDB backend through `Operator`
+using exclusively created child datadirs under existing parent directories.
+Collectively, the suite covers `datadir` and `root` configuration (including
+root normalization), database reopening for persisted bytes, and protection of
+existing parent directories and keys.
+
+RocksDB builds from source by default. To link a prebuilt library, set
+`ROCKSDB_LIB_DIR` to the directory containing `librocksdb.so` and add that
+directory to `LD_LIBRARY_PATH` when running tests. CI installs the RocksDB build
+dependencies and reuses the RocksDB 10.4.2 cache at `/tmp/rocksdb`.
+
+Run the same test entry point locally and in CI:
+
+```shell
+cargo test
+```
+
+The tests do not load `.env` automatically. The optional
+`OPENDAL_ROCKSDB_DATADIR` variable from `.env.example` names an existing parent
+directory in which the configuration test exclusively creates a fresh child
+database; `OPENDAL_ROCKSDB_ROOT` sets its root prefix. The parent directory,
+existing databases, and existing keys are never modified or removed, and only
+the created child is cleaned up. The test harness treats
+`OPENDAL_ROCKSDB_DATADIR` as this parent directory, while the builder `datadir`
+option still names the database directory itself. For example:
+
+```shell
+parent="$(mktemp -d)"
+OPENDAL_ROCKSDB_DATADIR="$parent" OPENDAL_ROCKSDB_ROOT=/ \
+  cargo test --test rocksdb datadir_roundtrip
+rmdir "$parent"
+```
+
 ## Documentation
 
 - [Service configuration and examples](https://opendal.apache.org/services/rocksdb)

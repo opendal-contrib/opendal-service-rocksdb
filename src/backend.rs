@@ -257,13 +257,24 @@ mod tests {
     impl TempDir {
         fn new(prefix: &str) -> Self {
             static COUNTER: AtomicUsize = AtomicUsize::new(0);
-            let id = COUNTER.fetch_add(1, Ordering::Relaxed);
-            let path = std::env::temp_dir().join(format!(
-                "opendal-rocksdb-{prefix}-{}-{id}",
-                std::process::id()
-            ));
-            let _ = std::fs::remove_dir_all(&path);
-            Self(path)
+            let mut attempt = 0;
+            loop {
+                let id = COUNTER.fetch_add(1, Ordering::Relaxed);
+                let path = std::env::temp_dir().join(format!(
+                    "opendal-rocksdb-{prefix}-{}-{id}-{attempt}",
+                    std::process::id()
+                ));
+                match std::fs::create_dir(&path) {
+                    Ok(()) => return Self(path),
+                    Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => {
+                        attempt += 1;
+                    }
+                    Err(err) => panic!(
+                        "failed to create temporary RocksDB directory {}: {err}",
+                        path.display()
+                    ),
+                }
+            }
         }
 
         fn path_str(&self) -> &str {

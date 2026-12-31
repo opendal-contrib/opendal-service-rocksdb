@@ -32,8 +32,9 @@ may be outdated and incompatible.
 ## Configuration
 
 Use [`crate::RocksdbConfig`] for serializable configuration and this builder's
-methods for direct construction. The field and method documentation defines
-accepted values, defaults, and environment interaction.
+methods for direct construction. `datadir` is required and selects where
+RocksDB stores database files. `root` is optional, defaults to `/`, and scopes
+all keys handled by the operator to that prefix.
 
 ## Example
 
@@ -46,8 +47,9 @@ use opendal_service_rocksdb::Rocksdb;
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    let mut builder = Rocksdb::default()
-        .datadir("/tmp/opendal/rocksdb");
+    let builder = Rocksdb::default()
+        .datadir("/tmp/opendal/rocksdb")
+        .root("/examples");
 
     let op: Operator = Operator::new(builder)?;
     Ok(())
