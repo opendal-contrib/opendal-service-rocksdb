@@ -39,6 +39,34 @@ Services that send HTTP requests also require an HTTP transport in
 `OperationContext`. See the
 [`opendal-core` composition example](https://crates.io/crates/opendal-core).
 
+## Testing
+
+The tests exercise the real RocksDB backend through `Operator`. They create
+isolated temporary datadirs, cover both `datadir` and `root`, and reopen
+databases to verify persisted bytes.
+
+RocksDB builds from source by default. To link a prebuilt library, set
+`ROCKSDB_LIB_DIR` to the directory containing `librocksdb.so` and add that
+directory to `LD_LIBRARY_PATH` when running tests. CI installs the RocksDB build
+dependencies and reuses the RocksDB 10.4.2 cache at `/tmp/rocksdb`.
+
+Run the same test entry point locally and in CI:
+
+```shell
+cargo test
+```
+
+The tests do not load `.env` automatically. The optional
+`OPENDAL_ROCKSDB_DATADIR` and `OPENDAL_ROCKSDB_ROOT` variables from
+`.env.example` can point the configuration test at a disposable datadir and
+root. The test isolates its keys under a unique root namespace and deletes the
+keys it creates. For example:
+
+```shell
+OPENDAL_ROCKSDB_DATADIR="$(mktemp -d)" OPENDAL_ROCKSDB_ROOT=/ \
+  cargo test --test rocksdb datadir_roundtrip
+```
+
 ## Documentation
 
 - [Service configuration and examples](https://opendal.apache.org/services/rocksdb)
